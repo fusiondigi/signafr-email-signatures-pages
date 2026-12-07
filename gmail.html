@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <title>Signature African Safaris - Email Signature Generator</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 40px 20px;
+      background: #ffffff;
+      font-family: Arial, sans-serif;
+    }
+
+    /* ── Shared picker styles ───────────────────────────────────────────── */
+    .selector-label {
+      margin: 0 0 10px;
+      color: #777;
+      font: 700 10px/1 Arial, sans-serif;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 24px;
+    }
+
+    /* ── Theme picker ───────────────────────────────────────────────────── */
+    .theme-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      background: #fff;
+      color: #555;
+      border: 1.5px solid #ccc;
+      border-radius: 20px;
+      cursor: pointer;
+      font: 600 11px/1 Arial, sans-serif;
+      letter-spacing: 0.5px;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .theme-btn:hover {
+      border-color: #888;
+    }
+
+    .theme-btn.active {
+      border-color: #555;
+      background: #333;
+      color: #fff;
+    }
+
+    .theme-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(0, 0, 0, 0.15);
+    }
+
+    /* ── Contact picker ─────────────────────────────────────────────────── */
+    .contact-btn {
+      padding: 7px 14px;
+      background: #fff;
+      color: #555;
+      border: 1.5px solid #ccc;
+      border-radius: 20px;
+      cursor: pointer;
+      font: 600 11px/1 Arial, sans-serif;
+      letter-spacing: 0.5px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .contact-btn:hover {
+      border-color: #4d726d;
+      color: #4d726d;
+    }
+
+    .contact-btn.active {
+      background: #4d726d;
+      border-color: #4d726d;
+      color: #fff;
+    }
+
+    /* ── Copy button ────────────────────────────────────────────────────── */
+    .preview-label {
+      margin: 0 0 10px;
+      color: #777;
+      font: 700 10px/1 Arial, sans-serif;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .copy-btn {
+      margin: 0 0 15px;
+      padding: 7px 12px;
+      background: #4d726d;
+      color: #fff;
+      border: 0;
+      border-radius: 4px;
+      cursor: pointer;
+      font: 700 12px/1 Arial, sans-serif;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ── Responsive behaviour ───────────────────────────────────────────────
+       The signature reflows WITHOUT any of this CSS. It is built from
+       inline-block columns with max-widths, so they wrap on their own on a
+       narrow screen. That matters because a style block does not survive
+       being pasted into Gmail/Outlook signature settings — only inline styles
+       travel with the signature. The rules below are a bonus for the clients
+       that do keep them, and are also copied into the clipboard HTML by
+       copySignature(). Nothing here is load-bearing. */
+    @media only screen and (max-width: 480px) {
+
+      /* Reclaim the 32px side padding on a phone screen */
+      td.sig-pad {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── Theme selector ────────────────────────────────────────────────── -->
+  <p class="selector-label">Theme</p>
+  <div class="picker-row" id="themePicker"></div>
+
+  <!-- ── Contact selector ──────────────────────────────────────────────── -->
+  <p class="selector-label">Team Member</p>
+  <div class="picker-row" id="contactPicker"></div>
+
+  <!-- ── Signature preview ─────────────────────────────────────────────── -->
+  <p class="preview-label" id="previewLabel">Clean — Email Signature</p>
+  <button class="copy-btn" type="button" onclick="copySignature(this)">Copy Signature</button>
+
+  <table id="signature" class="sig-outer" role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+    data-theme-bg data-theme-outer
+    style="width:100%;max-width:660px;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;color-scheme:light;">
+    <tr>
+      <td align="left" data-theme-bg style="padding:0;text-align:left;">
+        <!--[if mso]><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="660" style="width:660px;border-collapse:collapse;"><tr><td align="left" style="padding:0;"><![endif]-->
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+          style="width:100%;border-collapse:collapse;">
+
+          <!-- ── Row 1: Avatar / Name  ·  Logo / Contacts ─────────────────────
+               Two inline-block columns. On a narrow screen the second column
+               drops below the first on its own — no media query needed, which
+               matters because a style block never survives into a pasted
+               signature. The 5px vertical padding on each column is what keeps
+               them apart once they stack; the row padding is reduced to match
+               so the desktop height is unchanged. -->
+          <tr>
+            <td class="sig-row-top sig-pad" align="left" data-theme-bg data-theme-pad="top"
+              style="padding:2px 32px 0 32px;text-align:left;font-size:0;line-height:0;">
+              <!--[if mso]><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="596" style="width:596px;border-collapse:collapse;"><tr><td width="288" valign="middle" style="width:288px;vertical-align:middle;"><![endif]-->
+              <div class="sig-col sig-col-name"
+                style="display:inline-block;width:100%;max-width:288px;vertical-align:middle;padding:5px 0;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0"
+                  style="border-collapse:collapse;">
+                  <tr>
+                    <!-- Avatar -->
+                    <td id="sig-avatar-container" width="46" valign="middle" align="left"
+                      style="width:46px;min-width:46px;vertical-align:middle;text-align:left;padding:0;">
+                      <img id="sig-avatar" src="https://cdn.signature-africa.com/images/avatars/300x300/dancan.png" width="46" height="46" alt="Avatar"
+                        style="display:block;width:46px;min-width:46px;height:46px;border:0;border-radius:50%;outline:none;text-decoration:none;" />
+                    </td>
+
+                    <!-- Spacer -->
+                    <td width="12" style="width:12px;font-size:1px;line-height:1px;">&nbsp;</td>
+
+                    <!-- Name / Title -->
+                    <td valign="middle" align="left" style="vertical-align:middle;text-align:left;">
+                      <table role="presentation" cellpadding="0" cellspacing="0" border="0"
+                        style="border-collapse:collapse;">
+                        <tr>
+                          <td align="left"
+                            style="text-align:left;font-family:Arial,sans-serif;font-size:17px;font-weight:bold;color:#2d2d2d;mso-color-alt:#2d2d2d;letter-spacing:0.4px;line-height:20px;padding:0 0 1px 0;">
+                            <span id="sig-name">DANCAN KIIZA</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td align="left" data-theme-accent
+                            style="text-align:left;font-family:Arial,sans-serif;font-size:11px;font-weight:bold;color:#4d726d;mso-color-alt:#4d726d;letter-spacing:2.5px;line-height:14px;padding:1px 0 0 0;text-transform:uppercase;">
+                            <span id="sig-title">FOUNDER</span>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+
+                    <!-- Gap before the logo column. This is a real cell rather
+                         than slack inside the column's max-width, because the
+                         Outlook for Mac signature editor freezes element widths
+                         on paste — the slack disappears, a cell does not. -->
+                    <td width="24" style="width:24px;font-size:1px;line-height:1px;">&nbsp;</td>
+                  </tr>
+                </table>
+              </div><!--[if mso]></td><td width="308" valign="middle" style="width:308px;vertical-align:middle;"><![endif]--><div class="sig-col sig-col-contact" style="display:inline-block;width:100%;max-width:276px;vertical-align:middle;padding:5px 0;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0"
+                  style="border-collapse:collapse;">
+                  <tr>
+                    <!-- Logo -->
+                    <td width="54" valign="middle" align="left"
+                      style="width:54px;min-width:54px;vertical-align:middle;text-align:left;padding:0;">
+                      <img id="sig-logo" src="https://cdn.signature-africa.com/images/assets/logo-dark.png" width="54" height="46" alt="Signature Africa Logo"
+                        style="display:block;width:54px;min-width:54px;height:46px;border:0;" />
+                    </td>
+
+                    <!-- Spacer -->
+                    <td width="12" style="width:12px;font-size:1px;line-height:1px;">&nbsp;</td>
+
+                    <!-- Vertical Divider -->
+                    <td width="1" valign="middle" align="center"
+                      style="width:1px;vertical-align:middle;text-align:center;padding:0;">
+                      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="1" height="24"
+                        style="width:1px;height:24px;border-collapse:collapse;">
+                        <tr>
+                          <td width="1" height="24" bgcolor="#dddddd"
+                            style="width:1px;height:24px;background-color:#dddddd;font-size:1px;line-height:1px;mso-line-height-rule:exactly;">
+                            &nbsp;</td>
+                        </tr>
+                      </table>
+                    </td>
+
+                    <!-- Spacer -->
+                    <td width="12" style="width:12px;font-size:1px;line-height:1px;">&nbsp;</td>
+
+                    <!-- Personal phone / email — icon and text share a table row,
+                         so the icon can never separate from its text. -->
+                    <td valign="middle" align="left" style="vertical-align:middle;text-align:left;">
+                      <table role="presentation" cellpadding="0" cellspacing="0" border="0"
+                        style="border-collapse:collapse;">
+                        <tr>
+                          <td width="20" align="left" valign="middle"
+                            style="width:20px;min-width:20px;padding:0 5px 1px 0;vertical-align:middle;text-align:left;">
+                            <img src="https://cdn.signature-africa.com/images/icons/call.png" width="13" height="13" alt="Phone"
+                              style="display:block;width:13px;min-width:13px;height:13px;border:0;" />
+                          </td>
+                          <td align="left"
+                            style="text-align:left;font-family:Arial,sans-serif;font-size:12px;color:#555555;mso-color-alt:#555555;line-height:14px;padding:0 0 1px 0;">
+                            <a id="sig-phone-link" href="tel:+256777783824"
+                              style="color:#555555;text-decoration:none;mso-color-alt:#555555;"><span id="sig-phone">+256
+                                777 783824</span></a>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td width="20" align="left" valign="middle"
+                            style="width:20px;min-width:20px;padding:1px 5px 0 0;vertical-align:middle;text-align:left;">
+                            <img src="https://cdn.signature-africa.com/images/icons/message.png" width="13" height="13" alt="Email"
+                              style="display:block;width:13px;min-width:13px;height:13px;border:0;" />
+                          </td>
+                          <td align="left"
+                            style="text-align:left;font-family:Arial,sans-serif;font-size:12px;color:#555555;mso-color-alt:#555555;line-height:14px;padding:1px 0 0 0;">
+                            <a id="sig-email-link" href="mailto:dancan@signature-africa.com"
+                              style="color:#555555;text-decoration:none;mso-color-alt:#555555;"><span
+                                id="sig-email">dancan@signature-africa.com</span></a>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </div>
+              <!--[if mso]></td></tr></table><![endif]-->
+            </td>
+          </tr>
+
+          <!-- ── Row 2: Company contacts and offices ─────────────────── -->
+          <tr>
+            <td class="sig-row-info sig-pad" align="left" data-theme-bg data-theme-pad="info"
+              style="padding:0 32px 1px 32px;text-align:left;font-size:0;line-height:0;">
+
+              <!-- Divider line -->
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                style="width:100%;border-collapse:collapse;">
+                <tr>
+                  <td height="1" bgcolor="#dddddd"
+                    style="height:1px;background-color:#dddddd;font-size:1px;line-height:1px;mso-line-height-rule:exactly;">
+                    &nbsp;</td>
+                </tr>
+              </table>
+
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                style="width:100%;border-collapse:collapse;">
+                <tr>
+                  <td colspan="2" align="left" data-theme-accent
+                    style="text-align:left;font-family:Arial,sans-serif;font-size:11px;font-weight:bold;color:#4d726d;mso-color-alt:#4d726d;letter-spacing:1.5px;line-height:15px;padding:7px 0 2px 0;">
+                    SIGNATURE AFRICAN SAFARIS LTD
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" align="left"
+                    style="text-align:left;font-family:Arial,sans-serif;font-size:11.5px;color:#666666;mso-color-alt:#666666;line-height:16px;padding:0 0 7px 0;">
+                    <a href="mailto:info@signature-africa.com"
+                      style="color:#666666;text-decoration:none;mso-color-alt:#666666;">info@signature-africa.com</a>
+                    <span style="color:#4d726d;mso-color-alt:#4d726d;">&middot;</span>
+                    <a href="https://signature-africa.com"
+                      style="color:#666666;text-decoration:none;mso-color-alt:#666666;">www.signature-africa.com</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="50%" align="left" valign="top"
+                    style="width:50%;text-align:left;vertical-align:top;font-family:Arial,sans-serif;font-size:11.5px;color:#666666;mso-color-alt:#666666;line-height:15px;padding:0 8px 7px 0;">
+                    <strong>Kampala HQ</strong><br />
+                    Metroplex Mall, Plot 2112, Kiwatule<br />
+                    P.O. Box 6756, Kampala, Uganda<br />
+                    <a href="tel:+256393240699"
+                      style="color:#666666;text-decoration:none;mso-color-alt:#666666;display:inline-block;">+256 393 240699</a>
+                    <span style="display:inline-block;"><span style="color:#4d726d;mso-color-alt:#4d726d;">&middot;</span>
+                      <a href="tel:+256754600600"
+                        style="color:#666666;text-decoration:none;mso-color-alt:#666666;">+256 754 600600</a></span>
+                  </td>
+                  <td width="50%" align="left" valign="top"
+                    style="width:50%;text-align:left;vertical-align:top;font-family:Arial,sans-serif;font-size:11.5px;color:#666666;mso-color-alt:#666666;line-height:15px;padding:0 0 7px 8px;">
+                    <strong>Kigali Office</strong><br />
+                    Trinity Building, KG 19 Ave<br />
+                    Gasabo, Kigali, Rwanda<br />
+                    <a href="tel:+250789531907"
+                      style="color:#666666;text-decoration:none;mso-color-alt:#666666;">+250 789 531 907</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ── Thin divider ─────────────────────────────────────────────── -->
+          <tr>
+            <td class="sig-row-div sig-pad" align="center" data-theme-bg style="padding:0 32px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                style="width:100%;border-collapse:collapse;">
+                <tr>
+                  <td data-theme-thin-div bgcolor="#e5e5e5"
+                    style="height:1px;background-color:#e5e5e5;font-size:1px;line-height:1px;mso-line-height-rule:exactly;">
+                    &nbsp;
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ── Row 4: Awards and disclaimer ────────────────────────────────────────── -->
+          <tr>
+            <td class="sig-row-footer sig-pad" align="center" data-theme-bg data-theme-pad="footer"
+              style="padding:6px 32px 8px 32px;text-align:center;font-family:Arial,sans-serif;font-size:9px;color:#999999;mso-color-alt:#999999;font-style:italic;line-height:13px;">
+              <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0"
+                style="margin:0 auto;border-collapse:collapse;">
+                <tr>
+                  <td valign="middle" style="padding:0 4px 5px 4px;vertical-align:middle;">
+                    <img class="sig-partner-logo" src="https://cdn.signature-africa.com/images/assets/ATTA-dark.png" width="39" height="24" alt="ATTA"
+                      style="display:block;width:39px;height:24px;border:0;" />
+                  </td>
+                  <td valign="middle" style="padding:0 4px 5px 4px;vertical-align:middle;">
+                    <img class="sig-partner-logo" src="https://cdn.signature-africa.com/images/assets/AUTO-dark.png" width="24" height="24" alt="AUTO"
+                      style="display:block;width:24px;height:24px;border:0;" />
+                  </td>
+                  <td valign="middle" style="padding:0 4px 5px 4px;vertical-align:middle;">
+                    <img class="sig-partner-logo" src="https://cdn.signature-africa.com/images/assets/WAA-dark.png" width="21" height="24" alt="WAA"
+                      style="display:block;width:21px;height:24px;border:0;" />
+                  </td>
+                  <td valign="middle" style="padding:0 4px 5px 4px;vertical-align:middle;">
+                    <img class="sig-partner-logo" src="https://cdn.signature-africa.com/images/assets/LUXLife-dark.png" width="25" height="24" alt="LUXLife"
+                      style="display:block;width:25px;height:24px;border:0;" />
+                  </td>
+                </tr>
+              </table>
+              <div>This email and any attachments are confidential and intended solely for the addressee.</div>
+            </td>
+          </tr>
+
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+      </td>
+    </tr>
+  </table>
+
+  <script>
+    /* ── Themes ──────────────────────────────────────────────────────────── */
+    var THEMES = {
+      clean: {
+        label: 'Clean',
+        swatch: '#ffffff',
+        outerBg: 'transparent',
+        bgImage: 'none',
+        bgRepeat: 'no-repeat',
+        bgAttr: '',
+        accent: '#4d726d',
+        thinDiv: '#e5e5e5',
+        width: 660,
+        pad: {
+          top: '2px 32px 0 32px',
+          info: '0 32px 1px 32px',
+          logos: '4px 32px 6px 32px',
+          footer: '6px 32px 8px 32px'
+        }
+      }
+    };
+
+    var currentTheme = 'clean';
+
+    /* ── Apply a theme to the live signature ─────────────────────────────── */
+    function applyTheme(key) {
+      currentTheme = key;
+      var t = THEMES[key];
+
+      /* Background cells (outer table + all 4 row tds) */
+      document.querySelectorAll('[data-theme-bg]').forEach(function (el) {
+        el.setAttribute('bgcolor', t.outerBg);
+        if (t.bgAttr) {
+          el.setAttribute('background', t.bgAttr);
+        } else {
+          el.removeAttribute('background');
+        }
+        el.style.backgroundColor = t.outerBg;
+        el.style.backgroundImage = t.bgImage;
+        el.style.backgroundRepeat = t.bgRepeat;
+      });
+
+      /* Per-row padding */
+      document.querySelectorAll('[data-theme-pad]').forEach(function (el) {
+        el.style.padding = t.pad[el.getAttribute('data-theme-pad')];
+      });
+
+      /* Accent-coloured elements (title td, company label td, separator spans) */
+      document.querySelectorAll('[data-theme-accent]').forEach(function (el) {
+        el.style.color = t.accent;
+      });
+
+      /* Thin divider row */
+      var thinDiv = document.querySelector('[data-theme-thin-div]');
+      thinDiv.setAttribute('bgcolor', t.thinDiv);
+      thinDiv.style.backgroundColor = t.thinDiv;
+
+      /* Outer table width */
+      var outer = document.getElementById('signature');
+      outer.setAttribute('width', '100%');
+      outer.style.width = '100%';
+      outer.style.maxWidth = t.width + 'px';
+
+      /* Update preview label */
+      document.getElementById('previewLabel').textContent = t.label + ' — Email Signature';
+
+      /* Update active button */
+      document.querySelectorAll('.theme-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-theme') === key);
+      });
+    }
+
+    /* ── Build theme picker ──────────────────────────────────────────────── */
+    var themePicker = document.getElementById('themePicker');
+    Object.keys(THEMES).forEach(function (key) {
+      var t = THEMES[key];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theme-btn' + (key === currentTheme ? ' active' : '');
+      btn.setAttribute('data-theme', key);
+
+      var swatch = document.createElement('span');
+      swatch.className = 'theme-swatch';
+      swatch.style.background = t.swatch;
+
+      btn.appendChild(swatch);
+      btn.appendChild(document.createTextNode(t.label));
+      btn.addEventListener('click', function () { applyTheme(key); });
+      themePicker.appendChild(btn);
+    });
+
+    /* ── Team contacts ───────────────────────────────────────────────────── */
+    var TEAM = [
+      {
+        name: 'DANCAN KIIZA',
+        title: 'FOUNDER',
+        phone: '+256 777 783824',
+        email: 'dancan@signature-africa.com',
+        avatar: 'https://cdn.signature-africa.com/images/avatars/300x300/dancan.png'
+      },
+      {
+        name: 'RONAH NINSIIMA',
+        title: 'RESERVATIONS MANAGER',
+        phone: '+256 744 200200',
+        email: 'ronah@signature-africa.com',
+        avatar: ''
+      },
+      {
+        name: 'PHIONA NAMAZZI',
+        title: 'OFFICE MANAGER',
+        phone: '+256 777 587479',
+        email: 'admin@signature.africa',
+        avatar: 'https://cdn.signature-africa.com/images/avatars/300x300/phiona.png'
+      },
+      {
+        name: 'BRENDA NAMUBIRU',
+        title: 'TRAVEL CONSULTANT',
+        phone: '+256 744 200200',
+        email: 'brenda@signature-africa.com',
+        avatar: 'https://cdn.signature-africa.com/images/avatars/300x300/brenda.png'
+      },
+      {
+        name: 'MICHEAL NAYEBARE',
+        title: 'SALES & MARKETING',
+        phone: '+256 771 143716',
+        email: 'micheal@signature-africa.com',
+        avatar: 'https://cdn.signature-africa.com/images/avatars/300x300/micheal.png'
+      },
+      {
+        name: 'EVE NANDYOSE',
+        title: 'TRAVEL PLANNER',
+        phone: '+256744223300',
+        whatsapp: true,
+        email: 'eve@signature-africa.com',
+        avatar: 'https://cdn.signature-africa.com/images/avatars/300x300/eve.png'
+      },
+      {
+        name: 'MARK AIKIRIZA',
+        title: 'SALES & MARKETING REP ASIA',
+        phone: '+6581807074',
+        email: 'mark.aikiriza@signature-africa.com',
+        avatar: 'https://cdn.signature-africa.com/images/avatars/300x300/mark.png'
+      }
+    ];
+
+    /* ── Build contact picker ────────────────────────────────────────────── */
+    var contactPicker = document.getElementById('contactPicker');
+    TEAM.forEach(function (contact, index) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'contact-btn' + (index === 0 ? ' active' : '');
+      btn.textContent = contact.name.split(' ')[0];
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.contact-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        loadContact(index);
+      });
+      contactPicker.appendChild(btn);
+    });
+
+    /* ── Load a contact into the live signature ──────────────────────────── */
+    function loadContact(index) {
+      var c = TEAM[index];
+
+      document.getElementById('sig-name').textContent = c.name;
+      document.getElementById('sig-title').textContent = c.title;
+
+      var phoneLink = document.getElementById('sig-phone-link');
+      phoneLink.href = c.whatsapp
+        ? 'https://wa.me/' + c.phone.replace(/\D/g, '')
+        : 'tel:' + c.phone.replace(/\s/g, '');
+      document.getElementById('sig-phone').textContent = (c.whatsapp ? 'WhatsApp: ' : '') + c.phone;
+
+      var emailLink = document.getElementById('sig-email-link');
+      emailLink.href = 'mailto:' + c.email;
+      document.getElementById('sig-email').textContent = c.email;
+
+      var avatarContainer = document.getElementById('sig-avatar-container');
+      var nameParts = c.name.trim().split(/\s+/);
+      var initials = '';
+      if (nameParts.length > 0) initials += nameParts[0].charAt(0);
+      if (nameParts.length > 1) initials += nameParts[1].charAt(0);
+      initials = initials.toUpperCase();
+
+      var currentAccent = (typeof THEMES !== 'undefined' && currentTheme && THEMES[currentTheme]) ? THEMES[currentTheme].accent : '#4d726d';
+
+      function setFallback() {
+        if (document.getElementById('sig-name').textContent === c.name) {
+          avatarContainer.innerHTML = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="46" height="46" style="width:46px;max-width:46px;height:46px;max-height:46px;background-color:' + currentAccent + ';border-radius:50%;border-collapse:collapse;table-layout:fixed;"><tr><td align="center" valign="middle" width="46" height="46" style="width:46px;height:46px;text-align:center;vertical-align:middle;font-family:Arial,sans-serif;font-size:19px;font-weight:bold;color:#ffffff;line-height:46px;border-radius:50%;mso-line-height-rule:exactly;">' + initials + '</td></tr></table>';
+        }
+      }
+
+      function setImage() {
+        if (document.getElementById('sig-name').textContent === c.name) {
+          avatarContainer.innerHTML = '<img id="sig-avatar" src="' + c.avatar + '" width="46" height="46" alt="' + c.name + '" style="display:block;width:46px;height:46px;border:0;border-radius:50%;outline:none;text-decoration:none;" />';
+        }
+      }
+
+      // Show fallback initials immediately to prevent copying broken/pending images
+      setFallback();
+
+      if (c.avatar) {
+        var img = new Image();
+        img.onload = setImage;
+        img.src = c.avatar;
+      }
+    }
+
+    // Initialize the first contact to handle potential missing avatar gracefully
+    loadContact(0);
+
+    /* Copied into the clipboard HTML so clients that keep a style block also
+       get the tighter phone padding. The layout itself is inline-only and does
+       not depend on this. */
+    var SIG_STYLE = '<style type="text/css">' +
+      '@media only screen and (max-width:480px){' +
+      'td.sig-pad{padding-left:16px !important;padding-right:16px !important;}' +
+      '}</style>';
+
+    /* ── Copy signature ──────────────────────────────────────────────────── */
+    async function copySignature(button) {
+      var node = document.getElementById('signature');
+
+      var html = '<!DOCTYPE html><html><head>' + SIG_STYLE + '</head><body>' +
+        '<div style="width:100%;max-width:660px;">' + node.outerHTML + '</div></body></html>';
+      var text = node.innerText.replace(/\n{3,}/g, '\n\n').trim();
+
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'text/html': new Blob([html], { type: 'text/html' }),
+              'text/plain': new Blob([text], { type: 'text/plain' })
+            })
+          ]);
+        } else {
+          fallbackCopy(text);
+        }
+
+        var label = button.textContent;
+        button.textContent = 'Copied!';
+        setTimeout(function () { button.textContent = label; }, 1600);
+      } catch (e) {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(function () { });
+      }
+    }
+  </script>
+</body>
+
+</html>
